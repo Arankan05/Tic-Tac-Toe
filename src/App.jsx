@@ -176,6 +176,21 @@ const checkWinner = (currentBoard) => {
   return null;
 };
 
+// Helper to determine the winning combination (returns [a, b, c] or null)
+const getWinningCombination = (currentBoard) => {
+  for (let combination of winningCombinations) {
+    const [a, b, c] = combination;
+    if (
+      currentBoard[a] &&
+      currentBoard[a] === currentBoard[b] &&
+      currentBoard[a] === currentBoard[c]
+    ) {
+      return combination;
+    }
+  }
+  return null;
+};
+
 // Static evaluation function scoring the board state for Minimax
 const evaluateBoard = (tempBoard, depth, aiSymbol, humanSymbol) => {
   const scoreWinner = checkWinner(tempBoard);
@@ -285,6 +300,7 @@ function App() {
   const [board, setBoard] = useState(Array(9).fill(null));
   const [isXTurn, setIsXTurn] = useState(true); // Player X (Human) vs Player O (AI / Opponent)
   const [winner, setWinner] = useState(null);
+  const [winningLine, setWinningLine] = useState(null);
   const [isDraw, setIsDraw] = useState(false);
   const [isComputerThinking, setIsComputerThinking] = useState(false);
 
@@ -421,6 +437,7 @@ function App() {
     const nextWinner = checkWinner(newBoard);
     if (nextWinner) {
       setWinner(nextWinner);
+      setWinningLine(getWinningCombination(newBoard));
       playSound("win");
       setScores((prev) => ({
         ...prev,
@@ -469,6 +486,7 @@ function App() {
             const nextWinner = checkWinner(newBoard);
             if (nextWinner) {
               setWinner(nextWinner);
+              setWinningLine(getWinningCombination(newBoard));
               playSound("win");
               setScores((prev) => ({
                 ...prev,
@@ -497,6 +515,7 @@ function App() {
     setBoard(Array(9).fill(null));
     setIsXTurn(true);
     setWinner(null);
+    setWinningLine(null);
     setIsDraw(false);
     setIsComputerThinking(false);
   };
@@ -510,6 +529,7 @@ function App() {
     setBoard(Array(9).fill(null));
     setIsXTurn(true);
     setWinner(null);
+    setWinningLine(null);
     setIsDraw(false);
     setIsComputerThinking(false);
     setScores({ xWins: 0, oWins: 0, draws: 0 });
@@ -522,6 +542,7 @@ function App() {
     setBoard(Array(9).fill(null));
     setIsXTurn(true);
     setWinner(null);
+    setWinningLine(null);
     setIsDraw(false);
     setIsComputerThinking(false);
   };
@@ -784,6 +805,8 @@ function App() {
               board={board}
               handleClick={handleClick}
               theme={theme}
+              winningLine={winningLine}
+              strokeColor={strokeColor}
             />
 
             {/* Game Info and Reset Buttons */}
